@@ -1,25 +1,7 @@
-/*
-  Class Manager
-
-  All the data lives in one object called "data":
-
-  data = {
-    students: [{ id: "1", name: "...", parent: "...", phone: "..." }],
-    days: {
-      "2026-12-19": {
-        lesson: "Reading practice",
-        records: { "1": { status: "present", homework: true } }
-      }
-    }
-  }
-
-  Every change follows the same steps: update data, save it, update the page.
-*/
-
 const STORAGE_KEY = "class-manager";
 
-// ---------- Page elements ----------
 const dateInput = document.querySelector("#class-date");
+const dayTitle = document.querySelector("#day-title");
 const lessonInput = document.querySelector("#lesson");
 const searchInput = document.querySelector("#search");
 const summary = document.querySelector("#summary");
@@ -29,29 +11,33 @@ const template = document.querySelector("#student-template");
 const dialog = document.querySelector("#student-dialog");
 const form = document.querySelector("#student-form");
 
-// ---------- Dates ----------
-// Turns a Date into "2026-12-19", the format the date input uses.
 function toDateText(date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-// Moves a date like "2026-12-19" forward or back by a number of days.
 function moveDate(dateText, days) {
   const [year, month, day] = dateText.split("-").map(Number);
   return toDateText(new Date(year, month - 1, day + days));
 }
 
-// Today if it is Saturday or Sunday, otherwise the last Sunday.
+function toLongDate(dateText) {
+  const [year, month, day] = dateText.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 function latestClassDay() {
   const today = new Date();
-  const weekday = today.getDay(); // 0 is Sunday, 6 is Saturday
+  const weekday = today.getDay();
   const daysBack = weekday === 6 ? 0 : weekday;
   return moveDate(toDateText(today), -daysBack);
 }
 
-// ---------- Saving and loading ----------
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -67,10 +53,9 @@ function load() {
   } catch (error) {
     console.warn("Could not read the saved class.", error);
   }
-  return makeSampleClass(); // first visit
+  return makeSampleClass();
 }
 
-// Made-up students, so a first-time visitor has something to try.
 function makeSampleClass() {
   const students = [
     { id: "1", name: "Amira Hassan", parent: "Layla Hassan", phone: "404-555-0101" },
@@ -81,7 +66,6 @@ function makeSampleClass() {
     { id: "6", name: "Yusuf Ali", parent: "Hodan Ali", phone: "404-555-0106" },
   ];
   const lessons = ["Fractions on a number line", "Adding fractions", "Review and short quiz"];
-  // One row per week, one letter per student: p = present, l = late, a = absent
   const marks = ["ppplpp", "papppl", "pppapp"];
   const names = { p: "present", l: "late", a: "absent" };
 
@@ -99,8 +83,6 @@ function makeSampleClass() {
   return { students: students, days: days };
 }
 
-// ---------- Reading the data ----------
-// Returns the chosen day, creating it the first time it is needed.
 function currentDay() {
   const date = dateInput.value;
   if (!data.days[date]) data.days[date] = { lesson: "", records: {} };
@@ -113,7 +95,6 @@ function getRecord(studentId) {
   return day.records[studentId];
 }
 
-// Counts the days a student came, out of the days they were marked.
 function attendanceText(studentId) {
   let came = 0;
   let marked = 0;
@@ -126,7 +107,6 @@ function attendanceText(studentId) {
   return marked === 0 ? "Not marked yet" : `Came ${came} of ${marked}`;
 }
 
-// ---------- Updating the page ----------
 function showSummary() {
   const counts = { present: 0, late: 0, absent: 0, unmarked: 0 };
   for (const student of data.students) {
@@ -150,7 +130,7 @@ function makeStudentRow(student) {
   attended.textContent = attendanceText(student.id);
 
   row.querySelectorAll(".status input").forEach((radio) => {
-    radio.name = `status-${student.id}`; // groups this student's three choices
+    radio.name = `status-${student.id}`;
     radio.checked = radio.value === record.status;
     radio.addEventListener("change", () => {
       record.status = radio.value;
@@ -180,17 +160,17 @@ function render() {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   list.replaceChildren(...matches.map(makeStudentRow));
+  dayTitle.textContent = toLongDate(dateInput.value);
   lessonInput.value = currentDay().lesson;
   showSummary();
 
   emptyMessage.hidden = matches.length > 0;
   emptyMessage.textContent =
     data.students.length === 0
-      ? "No students yet. Use Add student to start your class."
-      : "No student matches that search.";
+      ? "Your class is empty. Add your first student."
+      : "No student has that name.";
 }
 
-// ---------- Actions ----------
 function removeStudent(student) {
   if (!confirm(`Remove ${student.name} and all their records?`)) return;
   data.students = data.students.filter((s) => s.id !== student.id);
@@ -205,7 +185,7 @@ function closeDialog() {
 }
 
 form.addEventListener("submit", (event) => {
-  event.preventDefault(); // stop the browser from reloading the page
+  event.preventDefault();
   const fields = new FormData(form);
   const student = {
     id: String(Date.now()),
@@ -238,7 +218,7 @@ document.querySelector("#next-week").addEventListener("click", () => {
 });
 
 dateInput.addEventListener("change", () => {
-  if (!dateInput.value) dateInput.value = latestClassDay(); // the date was cleared
+  if (!dateInput.value) dateInput.value = latestClassDay();
   render();
 });
 
@@ -272,7 +252,6 @@ document.querySelector("#clear-all").addEventListener("click", () => {
   render();
 });
 
-// ---------- Start ----------
 let data = load();
 dateInput.value = latestClassDay();
 render();
