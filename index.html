@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Class Manager</title>
+    <meta name="description" content="Track attendance, homework and lessons for a weekend class." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Class Manager</h1>
+      <button id="add-button" class="button primary" type="button">Add student</button>
+    </header>
+
+    <main>
+      <!-- Which class day are we looking at? -->
+      <section class="day" aria-label="Class day">
+        <div class="day-picker">
+          <button id="prev-week" class="button" type="button" aria-label="Previous week">&larr;</button>
+          <input id="class-date" type="date" aria-label="Class date" />
+          <button id="next-week" class="button" type="button" aria-label="Next week">&rarr;</button>
+        </div>
+        <p id="summary" class="summary" aria-live="polite"></p>
+      </section>
+
+      <section class="lesson">
+        <label for="lesson">Lesson for this day</label>
+        <textarea id="lesson" rows="2" placeholder="What did the class cover?"></textarea>
+      </section>
+
+      <section aria-label="Students">
+        <div class="tools">
+          <input id="search" type="search" placeholder="Search students" aria-label="Search students" />
+          <button id="all-present" class="button" type="button">Mark the rest present</button>
+        </div>
+        <ul id="student-list" class="register"></ul>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Everything is saved in this browser only.</p>
+      <div>
+        <button id="load-sample" class="link" type="button">Load sample class</button>
+        <button id="clear-all" class="link" type="button">Clear everything</button>
+      </div>
+    </footer>
+
+    <!-- JavaScript copies this once for every student -->
+    <template id="student-template">
+      <li class="student">
+        <div class="who">
+          <strong class="name"></strong>
+          <span class="parent"></span>
+        </div>
+        <fieldset class="status">
+          <legend class="hidden-label">Attendance</legend>
+          <label class="present"><input type="radio" value="present" /><span>Present</span></label>
+          <label class="late"><input type="radio" value="late" /><span>Late</span></label>
+          <label class="absent"><input type="radio" value="absent" /><span>Absent</span></label>
+        </fieldset>
+        <label class="homework"><input type="checkbox" /> Homework</label>
+        <span class="attended"></span>
+        <button class="link remove" type="button">Remove</button>
+      </li>
+    </template>
+
+    <dialog id="student-dialog" aria-labelledby="dialog-title">
+      <form id="student-form">
+        <h2 id="dialog-title">Add student</h2>
+        <label>Student name <input name="name" required maxlength="60" /></label>
+        <label>Parent name <input name="parent" required maxlength="60" /></label>
+        <label>Parent phone <input name="phone" type="tel" required maxlength="20" /></label>
+        <div class="dialog-buttons">
+          <button id="cancel-button" class="button" type="button">Cancel</button>
+          <button class="button primary" type="submit">Add student</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
